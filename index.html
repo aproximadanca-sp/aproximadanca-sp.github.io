@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b8336a">
+<title>A Próxima Dança</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="A Próxima">
+<style>
+  :root {
+    /* Revisão 1: paleta rosa/salmão controlada + neutros quentes */
+    --rosa: #b8336a;          /* selecionado, título, botão principal, faixa do topo */
+    --rosa-escuro: #9c2659;   /* texto e links sobre fundos claros */
+    --salmao: #e8907a;        /* borda lateral dos cartões (decorativa) */
+    --salmao-claro: #fde8e1;  /* etiquetas, "Hoje", aba ativa */
+    --salmao-bg: #fff3ee;     /* botões de estilo não selecionados */
+    --bg: #fbf4f0; --card: #fff; --ink: #2a1f24; --muted: #6b5a5f; --line: #efe0da; --line-forte: #e0c9c0;
+    --accent: var(--rosa);
+    /* só para o destaque pago: dourado saturado, para não se confundir com o salmão */
+    --ouro: #b98a14; --ouro-fundo: #f6d77a; --ouro-texto: #4a3500;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink);
+         border-top: 5px solid var(--rosa); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px 16px 48px; }
+  a { color: var(--rosa-escuro); }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* Cabeçalho */
+  header h1 { display: flex; align-items: center; gap: 10px; margin: 2px 0 2px; font-size: 26px; line-height: 1.1; font-weight: 800; letter-spacing: -.015em; color: var(--rosa); }
+  header h1 .selo-sp { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 11px;
+                       border-radius: 999px; background: var(--rosa); color: #fff; font-size: 16px; font-weight: 900; letter-spacing: .04em; }
+  header .lema { margin: 0; font-size: 15px; color: var(--ink); }
+  .sub { color: var(--muted); font-size: 13px; }
+  h2.passo { font-size: 14px; margin: 20px 0 8px; color: var(--muted); font-weight: 600; }
+
+  /* Modo: bailes / aulas / tudo (controle segmentado, sem cor) */
+  .modos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 14px; background: var(--salmao-claro); padding: 4px; border-radius: 12px; }
+  .modos button { border: 0; background: transparent; border-radius: 9px; min-height: 44px; padding: 8px 4px; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; color: var(--muted); }
+  .modos button.on { background: var(--card); color: var(--rosa-escuro); font-weight: 700; box-shadow: 0 1px 3px rgba(156,38,89,.18); }
+
+  /* Passo 1: estilos, botões grandes só com texto */
+  .estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .estilo { border: 1px solid var(--line-forte); background: var(--salmao-bg); border-radius: 12px; padding: 8px 8px; min-height: 56px;
+            font: inherit; font-weight: 600; font-size: 15px; line-height: 1.2; text-align: left; cursor: pointer;
+            display: flex; flex-direction: column; justify-content: center; gap: 2px; color: var(--ink); }
+  .estilo .qtd { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .estilo.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .estilo.on .qtd { color: #fff; }
+
+  /* Passo 2: quando */
+  .quando-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .quando-tabs button { flex: 0 0 auto; border: 1px solid var(--line-forte); background: var(--card); border-radius: 99px; min-height: 44px; padding: 8px 16px;
+                        font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; color: var(--ink); }
+  .quando-tabs button.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+  /* Passo 2: faixa de dias (como a previsão do tempo) */
+  .dias { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .dia { flex: 0 0 auto; width: 76px; min-height: 92px; scroll-snap-align: start; border: 1px solid var(--line-forte); background: var(--card);
+         border-radius: 14px; padding: 8px 4px; font: inherit; cursor: pointer; color: var(--ink);
+         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .dia .sem { font-size: 13px; font-weight: 700; text-transform: capitalize; }
+  .dia .num { font-size: 26px; font-weight: 800; line-height: 1.05; }
+  .dia .qtd { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .dia.fds { background: var(--salmao-bg); }
+  .dia.vazio-dia .num, .dia.vazio-dia .sem { color: var(--muted); }
+  .dia.todos { width: 92px; }
+  .dia.todos .num { font-size: 17px; line-height: 1.15; text-align: center; }
+  .dia.on { background: var(--rosa); border-color: var(--rosa); color: #fff; }
+  .dia.on .qtd, .dia.on .num, .dia.on .sem { color: #fff; }
+  .legenda-dias { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  /* Virada de mês na faixa: faixa vertical com o nome do mês novo */
+  .mes-sep { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 30px; border-radius: 10px;
+             background: var(--salmao-claro); color: var(--rosa-escuro); }
+  .mes-sep span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+
+  /* Aviso de fontes, versão curta */
+  .aviso-curto { margin: 16px 0 0; font-size: 13px; color: var(--muted); }
+  .aviso-curto a { color: var(--muted); }
+
+  /* Agenda */
+  .dia-titulo { margin: 24px 0 8px; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .dia-titulo .rot::first-letter { text-transform: uppercase; }
+  .dia-titulo .hoje { background: var(--salmao-claro); color: var(--rosa-escuro); border-radius: 6px; padding: 0 8px; font-size: 12px; font-weight: 700; line-height: 1.7; }
+  .card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--salmao); border-radius: 14px; padding: 14px 16px 12px; margin-bottom: 10px; }
+  /* Etiquetas: "O que é" + "De que dança", grandes, para ver sem ler */
+  .etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 14px; }
+  .etq { white-space: nowrap; font-size: 15px; font-weight: 700; line-height: 1; padding: 7px 12px; border-radius: 99px; background: var(--salmao-claro); color: var(--rosa-escuro); }
+  .etq.tipo { background: var(--rosa); color: #fff; text-transform: uppercase; letter-spacing: .03em; }
+  .etq.mais { font: inherit; font-size: 15px; font-weight: 700; line-height: 1; cursor: pointer; background: var(--card); color: var(--rosa-escuro); border: 2px dashed var(--salmao); padding: 5px 10px; }
+  .card h3 { margin: 0 0 10px; font-size: 18px; line-height: 1.25; }
+  .info { display: grid; grid-template-columns: 5.6rem 1fr; gap: 6px 10px; margin: 0; font-size: 15px; }
+  .info dt { font-size: 13px; color: var(--muted); padding-top: 1px; }
+  .info dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .info .end { color: var(--muted); font-size: 14px; }
+  .obs { margin: 10px 0 0; padding-left: 10px; border-left: 2px solid var(--salmao-claro); font-size: 14px; color: var(--muted); }
+  .acoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 14px; }
+  .acoes a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 10px; text-decoration: none;
+             font-weight: 600; font-size: 15px; border: 1px solid var(--line-forte); color: var(--ink); background: var(--card); }
+  .acoes a:active { background: var(--salmao-bg); }
+  .acoes a.zap { background: var(--rosa); border-color: var(--rosa); color: #fff; }   /* único botão cheio: WhatsApp */
+  .acoes a.zap:active { background: var(--rosa-escuro); }
+  .acoes svg { width: 20px; height: 20px; flex: 0 0 auto; }
+  .fonte { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .fonte a { color: var(--rosa-escuro); }
+  .vazio { text-align: center; color: var(--muted); padding: 32px 0; }
+
+  /* Destaque pago: mesmo cartão, com faixa e borda douradas (a única coisa dourada do app) */
+  .card.destaque { border: 2px solid var(--ouro); border-left: 4px solid var(--ouro); padding-top: 0; overflow: hidden; margin-top: 16px; }
+  .faixa-destaque { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin: 0 -16px 10px; padding: 7px 16px;
+                    background: var(--ouro-fundo); color: var(--ouro-texto); font-size: 13px; font-weight: 700; }
+  .faixa-destaque .data { font-weight: 600; }
+
+  /* Convite para salvar na tela inicial */
+  .convite { background: var(--card); border: 1px dashed var(--line-forte); border-radius: 14px; padding: 14px 16px; margin: 4px 0 16px; font-size: 14px; }
+  .convite p { margin: 0 0 10px; }
+  .convite .botoes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .convite button { font: inherit; font-weight: 600; border-radius: 10px; min-height: 44px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line-forte); background: var(--card); color: var(--ink); }
+  .convite button.principal { background: var(--rosa); border-color: var(--rosa); color: #fff; }
+  .como-salvar { margin-top: 10px; padding: 10px 12px; background: var(--salmao-bg); border-radius: 10px; }
+
+  /* Rodapé */
+  footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line-forte); font-size: 14px; color: var(--muted); }
+  footer p { margin: 0 0 10px; }
+  footer a { color: var(--rosa-escuro); }
+  footer details.privacidade { margin: 0 0 10px; }
+  footer details.privacidade summary { cursor: pointer; color: var(--rosa-escuro); text-decoration: underline; font-weight: 600; padding: 6px 0; }
+  footer details.privacidade[open] { padding: 4px 14px 6px; border-left: 3px solid var(--salmao); background: var(--salmao-bg); border-radius: 0 10px 10px 0; }
+  footer details.privacidade[open] summary { margin-bottom: 6px; }
+  footer button.link { font: inherit; color: var(--rosa-escuro); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+  details.perfis { margin-top: 12px; }
+  details.perfis summary { cursor: pointer; padding: 8px 0; }
+  details.perfis li { margin: 4px 0; }
+  .bloq { color: #a3460c; }
+
+  /* Computador: sem "Ligar" (o telefone continua como texto no cartão) */
+  @media (hover: hover) and (pointer: fine) {
+    .acoes a.ligar { display: none; }
+    .acoes a:hover, .estilo:hover, .quando-tabs button:hover { border-color: var(--rosa); }
+  }
+
+  /* Computador largo: filtros numa coluna lateral fixa, agenda numa coluna única */
+  @media (min-width: 1024px) {
+    .wrap { max-width: 1040px; display: grid; grid-template-columns: 300px minmax(0, 680px); gap: 0 40px; justify-content: center; align-items: start; }
+    header { grid-column: 1 / -1; }
+    aside.filtros { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding-bottom: 8px; }
+    aside.filtros .estilos { grid-template-columns: repeat(2, 1fr); }
+    aside.filtros .quando-tabs { flex-wrap: wrap; overflow: visible; }
+    aside.filtros .dias { flex-wrap: wrap; overflow: visible; }
+    aside.filtros .dia { width: 66px; min-height: 84px; }
+    aside.filtros .dia.todos { width: 100%; min-height: 48px; flex-direction: row; gap: 8px; }
+    aside.filtros .mes-sep { width: 100%; min-height: 30px; }
+    aside.filtros .mes-sep span { writing-mode: horizontal-tb; transform: none; }
+    main .aviso-curto { margin-top: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 aria-label="A Próxima Dança, São Paulo"><span class="selo-sp" aria-hidden="true">SP</span><span>A Próxima Dança</span></h1>
+    <p class="lema">Bailes e aulas na Grande SP</p>
+    <div class="sub" id="atualizado"></div>
+  </header>
+
+  <aside class="filtros">
+    <div class="modos" id="modos"></div>
+
+    <h2 class="passo">1. Qual dança?</h2>
+    <div class="estilos" id="estilos"></div>
+
+    <h2 class="passo">2. Quando?</h2>
+    <div class="dias" id="quando" role="group" aria-label="Escolha o dia"></div>
+    <p class="legenda-dias">Arraste para o lado para ver mais dias. Fundo salmão: fim de semana.</p>
+  </aside>
+
+  <main>
+    <p class="aviso-curto">Informações de perfis públicos. Confirme no perfil oficial antes de ir. <a href="#aviso">Saiba mais</a></p>
+
+    <div id="lista"></div>
+
+    <footer id="aviso">
+      <p>As informações são reunidas de perfis públicos dos organizadores e podem mudar sem aviso. Antes de ir, confirme no perfil oficial do evento. Quer corrigir ou remover algo? <span id="fale"></span></p>
+      <p><b>Sem cadastro, sem cookies, sem rastreador.</b> Só contamos os toques nos botões, sem saber quem tocou.</p>
+      <details class="privacidade">
+        <summary>Privacidade</summary>
+        <p><b>Você não precisa se cadastrar.</b> Não pedimos nome, telefone nem e-mail.</p>
+        <p><b>Não usamos cookies nem rastreador de propaganda</b> (nada de pixel do Facebook ou do Google).</p>
+        <p><b>O que contamos:</b> quando alguém abre a agenda e toca em WhatsApp, Ligar, Como chegar ou Site. Guardamos só qual evento, qual botão, dia e hora e o tipo de tela (celular ou computador). <b>Não sabemos quem tocou.</b></p>
+        <p><b>Para quê:</b> saber quais eventos interessam mais e mostrar números reais a quem anuncia.</p>
+        <p><b>Para não contar duas vezes o mesmo toque,</b> o app cria um código sorteado que vale só enquanto a página está aberta. Ele some sozinho em até 1 hora e não fica guardado.</p>
+        <p><b>No seu celular</b> fica guardado só: a data em que você tocou em "Agora não" (para não perguntar de novo por 30 dias) e uma cópia da agenda para abrir sem internet. Você apaga isso limpando os dados do site no navegador.</p>
+        <p><b>Serviços que usamos:</b> o site fica no GitHub e a contagem passa pelo Google. Por segurança, esses serviços registram o endereço de internet (IP) de quem acessa, conforme as regras deles. Nós não guardamos IP.</p>
+        <p><b>Eventos, nomes e telefones</b> vêm do que os próprios organizadores publicaram e servem para você chegar ao evento. <b>É organizador e quer corrigir ou tirar algo?</b> Fale com a gente e a gente resolve rápido.</p>
+        <p><b>Responsável:</b> A Próxima Dança<br><b>Contato:</b> <a href="https://www.instagram.com/aproximadanca.sp/" target="_blank" rel="noopener">DM do Instagram @aproximadanca.sp</a></p>
+        <p class="sub">Atualizado em 07/12/2026.</p>
+      </details>
+      <p>Cartões marcados como "Destaque · Patrocinado" são anúncios do organizador do evento. A agenda completa continua grátis, em ordem de data.</p>
+      <p id="salvar-rodape" hidden><button class="link" type="button" id="btn-salvar-rodape">Salvar na tela inicial</button></p>
+      <div class="como-salvar" id="como-salvar-rodape" hidden></div>
+      <details class="perfis">
+        <summary>Perfis do Instagram monitorados</summary>
+        <ul id="perfis"></ul>
+      </details>
+    </footer>
+  </main>
+</div>
+
+<!-- carrega sempre a versão mais nova dos dados (evita cache do navegador) -->
+<script>
+// ===== De onde vem a agenda =====
+// API_URL = endereço do Web App do Google Apps Script (termina em /exec). Não é senha: pode ficar público.
+// Vazio = modo local, só com dados/eventos.js. Se a planilha não responder, o app usa dados/eventos.js.
+window.API_URL = '';
+if (window.API_URL) document.write('<script src="' + window.API_URL + '?formato=js&v=' + Date.now() + '"><\/script>');
+</script>
+<script>
+window.FONTE_DADOS = window.EVENTOS ? 'planilha' : 'local';
+if (!window.EVENTOS) document.write('<script src="dados/eventos.js?v=' + Date.now() + '"><\/script>');
+</script>
+<script>
+// ===== Configuração do projeto =====
+const VERSAO_APP = '1.6';
+// "Fale com a gente" = DM do Instagram do projeto, @aproximadanca.sp (decisão de 07/12/2026). Nunca um celular pessoal.
+const CONTATO_PROJETO = 'https://www.instagram.com/aproximadanca.sp/';
+
+// Botões de "Qual dança?". Cada grupo junta os estilos escritos nos eventos. (Sem emoji: só texto.)
+// Ordem: primeiro os populares de SP, depois os comuns, depois os raros.
+// Botão sem evento no período escolhido não aparece.
+const GRUPOS = [
+  { id: 'todos', nome: 'Todos', estilos: null },
+  // Populares em SP
+  { id: 'forro', nome: 'Forró', estilos: ['Forró', 'Forró Roots', 'Forró Universitário'] },
+  { id: 'zouk', nome: 'Zouk', estilos: ['Zouk'] },
+  { id: 'gafieira', nome: 'Samba de Gafieira', estilos: ['Samba de Gafieira', 'Gafieira'] },
+  { id: 'sertanejo', nome: 'Sertanejo e Vanera Paulista', estilos: ['Vanera', 'Vanera Paulista', 'Sertanejo', 'Country'] },
+  { id: 'sambarock', nome: 'Samba Rock', estilos: ['Samba Rock'] },
+  // Comuns
+  { id: 'bachata', nome: 'Bachata', estilos: ['Bachata'] },
+  { id: 'salsa', nome: 'Salsa', estilos: ['Salsa'] },
+  { id: 'lambada', nome: 'Lambada', estilos: ['Lambada'] },
+  { id: 'kizomba', nome: 'Kizomba', estilos: ['Kizomba'] },
+  { id: 'bolero', nome: 'Bolero', estilos: ['Bolero'] },
+  { id: 'salao', nome: 'Dança de Salão', estilos: ['Dança de Salão'] },
+  // Raros (extraordinários)
+  { id: 'tango', nome: 'Tango', estilos: ['Tango'] },
+  { id: 'swing', nome: 'Lindy Hop e Swing', estilos: ['Lindy Hop', 'Swing', 'West Coast Swing'] },
+  { id: 'charme', nome: 'Charme', estilos: ['Charme'] },
+  // Tudo o que não está em nenhum botão acima (ex.: Stiletto)
+  { id: 'outros', nome: 'Outros', outros: true },
+];
+const ESTILOS_COM_BOTAO = new Set(GRUPOS.flatMap(g => g.estilos || []));
+// Samba e Pagode não aparecem como dança (nem em botão, nem nas etiquetas do cartão).
+const NAO_MOSTRAR = new Set(['Samba', 'Pagode']);
+const dancasVisiveis = e => e.estilos.filter(s => !NAO_MOSTRAR.has(s));
+const PERIODOS = [
+  { id: 'hoje', nome: 'Hoje' },
+  { id: 'fds', nome: 'Fim de semana' },
+  { id: '7d', nome: 'Próximos 7 dias' },
+  { id: 'mes', nome: 'Próximos 30 dias' },
+  { id: 'tudo', nome: 'Tudo' },
+];
+const MODOS = [
+  { id: 'eventos', nome: 'Bailes', tipos: ['baile', 'show', 'festa', 'congresso'] },
+  { id: 'aulas', nome: 'Aulas', tipos: ['aula', 'curso', 'workshop'] },
+  { id: 'tudo', nome: 'Tudo', tipos: null },
+];
+const TIPOS = { baile: 'Baile', aula: 'Aula', show: 'Show', congresso: 'Congresso', workshop: 'Workshop', festa: 'Festa', curso: 'Curso' };
+const nomePerfil = Object.fromEntries(PERFIS.map(p => [p.handle, p.nome]));
+
+// Ícones desenhados aqui mesmo, em linha (SVG simples, sem biblioteca e sem logotipo de terceiros).
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO = {
+  mapa: svg('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+  conversa: svg('<path d="M4 5h16v11H10l-6 4z"/>'),
+  telefone: svg('<path d="M6.5 3.5h3l1.5 4.5-2 1.3a11 11 0 0 0 5.7 5.7l1.3-2 4.5 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>'),
+  site: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>'),
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Link seguro: só aceita endereços http(s); qualquer outra coisa (ex.: "javascript:") vira "#".
+const link = s => /^https?:\/\//i.test(String(s ?? '').trim()) ? esc(String(s).trim()) : '#';
+const soDigitos = s => String(s ?? '').replace(/\D/g, '');
+function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function parse(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function addDias(s, n) { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
+const HOJE = iso(new Date());
+
+// ===== Contexto do aparelho (sem identificar ninguém) =====
+const ORIGEM = new URLSearchParams(location.search).get('origem') === 'tela_inicial'
+  || matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'tela_inicial' : 'navegador';
+const tela = () => innerWidth < 760 ? 'estreita' : 'larga';
+const COMPUTADOR = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const UA = navigator.userAgent;
+const NO_APP_SOCIAL = /Instagram|FBAN|FBAV/i.test(UA);
+const IOS = /iPhone|iPad|iPod/i.test(UA);
+
+// ===== Registro de visualizações e cliques =====
+// Envia para o Apps Script (aba Cliques) quando API_URL está preenchido; sempre guarda também em window._registros.
+// Nunca registra dados de pessoas: só evento, ação, data/hora, posição, filtros, faixa de tela e origem.
+// SESSAO: código sorteado a cada abertura, só na memória desta aba (não é salvo no aparelho nem na planilha);
+// serve apenas para o script filtrar cliques repetidos ou em excesso.
+const SESSAO = Math.random().toString(36).slice(2, 12);
+const AMBIENTE = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'teste' : 'site';
+window._registros = [];
+function registrar(acao, dados = {}) {
+  const r = { acao, data_hora: new Date().toISOString(), modo: modo.id, estilo: grupo.id, periodo,
+              tela: tela(), origem: ORIGEM, versao_app: VERSAO_APP, ambiente: AMBIENTE, ...dados };
+  window._registros.push(r);
+  if (window.API_URL && navigator.sendBeacon) {
+    try { navigator.sendBeacon(window.API_URL, new Blob([JSON.stringify({ ...r, sessao: SESSAO })], { type: 'text/plain' })); }
+    catch (_) { /* registro nunca atrapalha o uso do app */ }
+  }
+}
+
+// Uma ocorrência por evento: congressos/eventos de vários dias aparecem enquanto estão acontecendo;
+// aulas semanais aparecem na próxima data.
+function proximas(eventos) {
+  const out = [];
+  for (const e of eventos) {
+    if (e.semData) { out.push({ ...e, dia: '9999-12-31' }); continue; }
+    if (e.recorrente) {
+      let d = e.data < HOJE ? HOJE : e.data;
+      while (parse(d).getDay() !== e.recorrente.diaSemana) d = addDias(d, 1);
+      if (d <= e.recorrente.ate) out.push({ ...e, dia: d });
+    } else {
+      const fim = e.dataFim || e.data;
+      if (fim >= HOJE) out.push({ ...e, dia: e.data < HOJE ? HOJE : e.data });
+    }
+  }
+  return out.sort((a, b) => (a.dia + (a.hora || '99')).localeCompare(b.dia + (b.hora || '99')));
+}
+
+function noPeriodo(o, p) {
+  if (o.semData) return modo.id === 'aulas' || p === 'tudo';
+  if (p === 'tudo') return true;
+  if (p === 'hoje') return o.dia === HOJE;
+  if (p === '7d') return o.dia <= addDias(HOJE, 6);
+  if (p === 'mes') return o.dia <= addDias(HOJE, 29);
+  if (p === 'fds') { // de hoje até o próximo domingo, contando só sex/sáb/dom
+    const dow = parse(o.dia).getDay(); const hojeDow = parse(HOJE).getDay();
+    const domingo = addDias(HOJE, (7 - hojeDow) % 7);
+    return o.dia <= domingo && (dow === 5 || dow === 6 || dow === 0);
+  }
+}
+// Um dia específico (AAAA-MM-DD) mostra tudo o que acontece naquele dia.
+const ehData = p => /^\d{4}-\d{2}-\d{2}$/.test(p);
+function acontece(e, d) {
+  if (e.semData) return false;
+  if (e.recorrente) return parse(d).getDay() === e.recorrente.diaSemana && d >= e.data && d <= e.recorrente.ate;
+  return d >= e.data && d <= (e.dataFim || e.data);
+}
+function noDia(d) {
+  return EVENTOS.filter(e => acontece(e, d)).map(e => {
+    const t = TODAS_POR_ID[e.id];
+    return { ...e, ...(t && t.destaque ? { destaque: t.destaque } : {}), dia: d };
+  }).sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99'));
+}
+const baseLista = p => ehData(p) ? noDia(p) : TODAS.filter(o => noPeriodo(o, p));
+const doGrupo = (e, g) => g.outros ? dancasVisiveis(e).some(s => !ESTILOS_COM_BOTAO.has(s))
+  : !g.estilos || e.estilos.some(s => g.estilos.includes(s));
+
+let grupo = GRUPOS[0], periodo = 'tudo', modo = MODOS[0];
+const doModo = o => !modo.tipos || modo.tipos.includes(o.tipo);
+const TODAS = proximas(EVENTOS);
+const TODAS_POR_ID = Object.fromEntries(TODAS.map(o => [o.id, o]));
+
+// DEMONSTRAÇÃO (só no computador local, nunca no site publicado): ?demo=destaque
+// simula um evento em destaque para ver como fica, sem alterar os dados.
+if (['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('demo') === 'destaque') {
+  const d = TODAS.find(o => !o.semData && ['baile', 'festa'].includes(o.tipo) && o.dia > HOJE) || TODAS.find(o => !o.semData);
+  if (d) d.destaque = { inicio: HOJE, fim: addDias(HOJE, 14), cliente: d.perfil, contrato: 'demonstracao', plano: 'teste-gratis', peso: 1 };
+}
+
+// ===== Destaque pago =====
+// Vale só se o anunciante for o dono do evento e hoje estiver dentro do contrato.
+const destaqueValido = o => o.destaque && o.destaque.cliente === o.perfil && !o.semData
+  && o.destaque.inicio <= HOJE && HOJE <= o.destaque.fim;
+// Rodízio: sorteio com peso, feito uma vez por carregamento da página.
+const SORTEIO = Object.fromEntries(TODAS.filter(destaqueValido)
+  .map(o => [o.id, Math.random() ** (1 / (o.destaque.peso || 1))]));
+function escolherDestaque(lista) {
+  const cands = lista.filter(destaqueValido);
+  return cands.length ? cands.reduce((a, b) => SORTEIO[b.id] > SORTEIO[a.id] ? b : a) : null;
+}
+
+let interagiu = false;
+function usar() { if (!interagiu) { interagiu = true; } }
+
+function renderBotoes() {
+  $('modos').innerHTML = '';
+  MODOS.forEach(m => {
+    const b = document.createElement('button');
+    b.className = m === modo ? 'on' : '';
+    b.setAttribute('aria-pressed', m === modo ? 'true' : 'false');
+    b.textContent = m.nome;
+    b.onclick = () => { modo = m; usar(); render(); };
+    $('modos').appendChild(b);
+  });
+  $('estilos').innerHTML = '';
+  GRUPOS.forEach(g => {
+    // o número considera o modo E o período escolhidos, igual à lista
+    const n = baseLista(periodo).filter(o => doModo(o) && doGrupo(o, g)).length;
+    if (!n && g.id !== 'todos' && g !== grupo) return;
+    const b = document.createElement('button');
+    b.className = 'estilo' + (g === grupo ? ' on' : '');
+    b.setAttribute('aria-pressed', g === grupo ? 'true' : 'false');
+    const pal = modo.id === 'aulas' ? ['aula', 'aulas'] : ['evento', 'eventos'];
+    b.innerHTML = `<span>${esc(g.nome)}</span><span class="qtd">${n} ${pal[n === 1 ? 0 : 1]}</span>`;
+    b.onclick = () => {
+      grupo = g; usar(); render();
+      if (!matchMedia('(min-width: 1024px)').matches) $('quando').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    $('estilos').appendChild(b);
+  });
+  // Faixa de dias. 1º cartão = todos os dias; depois só os dias (dos próximos 30) que têm evento.
+  const rolagem = $('quando').scrollLeft;
+  $('quando').innerHTML = '';
+  const conta = p => baseLista(p).filter(o => doModo(o) && doGrupo(o, grupo)).length;
+  const palavra = n => n === 0 ? 'nenhum' : n + (modo.id === 'aulas' ? (n === 1 ? ' aula' : ' aulas') : (n === 1 ? ' evento' : ' eventos'));
+  const botaoDia = (id, classes, html, rotulo) => {
+    const b = document.createElement('button');
+    b.className = 'dia ' + classes + (id === periodo ? ' on' : '');
+    b.setAttribute('aria-pressed', id === periodo ? 'true' : 'false');
+    b.setAttribute('aria-label', rotulo);
+    b.innerHTML = html;
+    b.onclick = () => { periodo = id; usar(); render(); };
+    $('quando').appendChild(b);
+  };
+  const nTodos = conta('tudo');
+  botaoDia('tudo', 'todos', `<span class="num">Todos os dias</span><span class="qtd">${palavra(nTodos)}</span>`, 'Todos os dias, ' + palavra(nTodos));
+  let mesAnterior = parse(HOJE).getMonth();
+  for (let i = 0; i < 30; i++) {
+    const d = addDias(HOJE, i), dt = parse(d), dow = dt.getDay(), n = conta(d);
+    if (!n && d !== periodo) continue;   // dia sem evento não aparece (só se estiver selecionado)
+    if (dt.getMonth() !== mesAnterior) {   // virada de mês: um marcador com o nome do mês novo
+      mesAnterior = dt.getMonth();
+      const sep = document.createElement('div');
+      sep.className = 'mes-sep';
+      sep.innerHTML = `<span>${dt.toLocaleDateString('pt-BR', { month: 'long' })}</span>`;
+      $('quando').appendChild(sep);
+    }
+    const sem = i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : dt.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+    const cls = ([5, 6, 0].includes(dow) ? 'fds' : '') + (n ? '' : ' vazio-dia');
+    botaoDia(d, cls, `<span class="sem">${sem}</span><span class="num">${dt.getDate()}</span><span class="qtd">${palavra(n)}</span>`,
+      dt.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + palavra(n));
+  }
+  $('quando').scrollLeft = rolagem;
+}
+
+function cartao(o, pos, indice) {
+  const mapa = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(o.endereco);
+  const quando = o.semData ? 'Dias e horários: pergunte pelo WhatsApp ou telefone'
+    : o.recorrente
+    ? ([0, 6].includes(parse(o.dia).getDay()) ? 'Todo ' : 'Toda ') + parse(o.dia).toLocaleDateString('pt-BR', { weekday: 'long' })
+    : parse(o.data).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }) +
+      (o.dataFim ? ' até ' + parse(o.dataFim).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' }) : '');
+  const horario = o.semData ? '' : o.hora ? (o.horaFim ? `das ${o.hora} às ${o.horaFim}` : `a partir das ${o.hora}`) : 'Horário não divulgado no post';
+  const zapMsg = encodeURIComponent(`Olá! Vi no app A Próxima Dança o evento "${o.titulo}" e queria mais informações.`);
+  const ehDestaque = pos === 'topo-destaque';
+  const faixa = ehDestaque ? `<div class="faixa-destaque"><span>★ Destaque · Patrocinado</span><span class="data">${esc(
+    parse(o.dia).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }))}</span></div>` : '';
+  return `<article class="card${ehDestaque ? ' destaque' : ''}"
+      data-id="${esc(o.id)}" data-pos="${pos}" data-indice="${indice}">
+    ${faixa}
+    <div class="etiquetas"><span class="etq tipo">${esc(TIPOS[o.tipo] || o.tipo)}</span>${
+      dancasVisiveis(o).map(s => `<span class="etq danca">${esc(s)}</span>`).join('')}<button type="button" class="etq mais" hidden></button></div>
+    <h3>${esc(o.titulo)}</h3>
+    <dl class="info">
+      <dt>Quando</dt><dd>${esc(quando)}${horario ? ' · ' + esc(horario) : ''}</dd>
+      <dt>Onde</dt><dd><b>${esc(o.local)}</b><br><span class="end">${esc(o.endereco)}</span></dd>
+      <dt>Quanto</dt><dd>${esc(o.preco || 'Valor não divulgado no post — confirme pelo telefone')}</dd>
+      <dt>Como chegar</dt><dd>${esc(o.comoChegar || 'Toque em "Como chegar" para abrir a rota no mapa.')}</dd>
+      ${o.telefone ? `<dt>Telefone</dt><dd>${esc(o.telefone)}</dd>` : ''}
+    </dl>
+    ${o.obs ? `<p class="obs">${esc(o.obs)}</p>` : ''}
+    <div class="acoes">
+      <a class="mapa" data-acao="clique_mapa" href="${mapa}" target="_blank" rel="noopener">${ICO.mapa}Como chegar</a>
+      ${o.whatsappLink ? `<a class="zap" data-acao="clique_whatsapp" href="${link(o.whatsappLink)}" target="_blank" rel="noopener">${ICO.conversa}WhatsApp</a>` : ''}
+      ${o.whatsapp ? `<a class="zap" data-acao="clique_whatsapp" href="https://wa.me/${soDigitos(o.whatsapp)}?text=${zapMsg}" target="_blank" rel="noopener">${ICO.conversa}WhatsApp</a>` : ''}
+      ${o.telefone ? `<a class="ligar" data-acao="clique_ligar" href="tel:+55${soDigitos(o.telefone)}">${ICO.telefone}Ligar</a>` : ''}
+      ${o.site ? `<a data-acao="clique_site" href="${link(o.site)}" target="_blank" rel="noopener">${ICO.site}Site</a>` : ''}
+    </div>
+    <div class="fonte">Fonte: <a data-acao="clique_fonte" href="${link(o.url)}" target="_blank" rel="noopener">post de @${esc(o.perfil)} no Instagram ↗</a>
+      ${nomePerfil[o.perfil] ? '(' + esc(nomePerfil[o.perfil]) + ')' : ''}</div>
+  </article>`;
+}
+
+// ===== Salvar na tela inicial =====
+let pedidoInstalacao = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalacao = e; atualizarRodapeSalvar(); });
+addEventListener('appinstalled', () => registrar('instalado'));
+const CHAVE_CONVITE = 'spdance_convite_ate';
+function podeSalvar() { return ORIGEM !== 'tela_inicial' && !COMPUTADOR; }
+function conviteDispensado() { try { return (localStorage.getItem(CHAVE_CONVITE) || '') >= HOJE; } catch { return false; } }
+function instrucoesSalvar() {
+  if (NO_APP_SOCIAL) return 'Para salvar A Próxima Dança no seu celular, toque em <b>⋯</b> (no canto da tela) e escolha <b>Abrir no navegador</b>. Depois, toque em <b>Salvar na tela inicial</b> lá.';
+  if (IOS) return 'Toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.';
+  return 'Abra o menu do navegador (<b>⋮</b>) e escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.';
+}
+async function comoSalvar(alvo) {
+  registrar('convite_como_salvar');
+  if (pedidoInstalacao && !NO_APP_SOCIAL) {
+    pedidoInstalacao.prompt();
+    await pedidoInstalacao.userChoice; pedidoInstalacao = null; return;
+  }
+  alvo.innerHTML = instrucoesSalvar(); alvo.hidden = false;
+}
+function htmlConvite() {
+  return `<div class="convite" id="convite">
+    <p>Volta sempre aqui? Salve A Próxima Dança na tela inicial e abra a agenda com um toque.</p>
+    <div class="botoes"><button class="principal" type="button" id="convite-sim">Como salvar</button><button type="button" id="convite-nao">Agora não</button></div>
+    <div class="como-salvar" id="convite-como" hidden></div>
+  </div>`;
+}
+function ligarConvite() {
+  const c = $('convite'); if (!c) return;
+  registrar('convite_visto');
+  $('convite-sim').onclick = () => comoSalvar($('convite-como'));
+  $('convite-nao').onclick = () => {
+    try { localStorage.setItem(CHAVE_CONVITE, addDias(HOJE, 30)); } catch {}
+    registrar('convite_dispensado'); c.remove();
+  };
+}
+function atualizarRodapeSalvar() { $('salvar-rodape').hidden = !podeSalvar(); }
+$('btn-salvar-rodape').onclick = () => comoSalvar($('como-salvar-rodape'));
+
+// ===== Lista =====
+function render() {
+  renderBotoes();
+  let lista = baseLista(periodo).filter(o => doModo(o) && doGrupo(o, grupo));
+  registrar('lista_exibida', { qtd: lista.length });
+  if (!lista.length) {
+    const oque = modo.id === 'aulas' ? 'aula' : modo.id === 'eventos' ? 'baile' : 'evento';
+    const de = grupo.id === 'todos' ? '' : ` de <b>${esc(grupo.nome)}</b>`;
+    $('lista').innerHTML = `<div class="vazio">Nenhum${oque === 'aula' ? 'a' : ''} ${oque}${de} ${ehData(periodo) ? 'nesse dia' : 'por enquanto'}.<br>Toque em outro dia ou em "Todos os dias".</div>`;
+    return;
+  }
+  let html = '', diaAtual = '', indice = 0;
+  const dest = escolherDestaque(lista);
+  if (dest) {
+    html += cartao(dest, 'topo-destaque', ++indice);
+    html += '<h2 class="passo">Agenda completa, por data</h2>';
+    lista = lista.filter(o => o !== dest);   // aparece só uma vez
+  }
+  const mostrarConvite = interagiu && podeSalvar() && !conviteDispensado();
+  let normais = 0;
+  for (const o of lista) {
+    if (o.dia !== diaAtual) {
+      diaAtual = o.dia;
+      const rot = o.semData ? 'Dias e horários sob consulta' : parse(o.dia).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+      html += `<div class="dia-titulo"><span class="rot">${rot}</span>${o.dia === HOJE ? '<span class="hoje">Hoje</span>' : ''}</div>`;
+    }
+    html += cartao(o, 'lista', ++indice);
+    if (++normais === 5 && mostrarConvite) html += htmlConvite();
+  }
+  if (normais < 5 && mostrarConvite) html += htmlConvite();
+  $('lista').innerHTML = html;
+  ajustarEtiquetas();
+  ligarConvite();
+}
+
+// Etiquetas sempre numa linha só: no máximo 3 danças visíveis (menos, se não couberem);
+// o resto fica no botão "+N danças".
+const MAX_DANCAS = 3;
+function ajustarEtiquetas() {
+  document.querySelectorAll('#lista .etiquetas:not([data-aberto])').forEach(et => {
+    const dancas = [...et.querySelectorAll('.etq.danca')], mais = et.querySelector('.etq.mais');
+    const rotular = n => {
+      mais.hidden = !n; if (!n) return;
+      mais.textContent = `+${n} ${n === 1 ? 'dança' : 'danças'}`;
+      mais.setAttribute('aria-label', `Ver mais ${n} ${n === 1 ? 'dança' : 'danças'}`);
+    };
+    let ocultas = Math.max(0, dancas.length - MAX_DANCAS);
+    dancas.forEach((s, i) => s.hidden = i >= dancas.length - ocultas);
+    rotular(ocultas);
+    const linha = et.firstElementChild.offsetHeight + 4;
+    while (et.offsetHeight > linha && ocultas < dancas.length - 1) {
+      dancas[dancas.length - 1 - ocultas].hidden = true; ocultas++;
+      rotular(ocultas);
+    }
+  });
+}
+let tempoAjuste; addEventListener('resize', () => { clearTimeout(tempoAjuste); tempoAjuste = setTimeout(ajustarEtiquetas, 150); });
+
+// cliques nos botões de ação dos cartões
+$('lista').addEventListener('click', e => {
+  // "+N danças": mostra as outras danças no lugar do botão
+  const mais = e.target.closest('button.etq.mais');
+  if (mais) {
+    const et = mais.parentElement;
+    et.querySelectorAll('.etq.danca').forEach(s => s.hidden = false);
+    et.dataset.aberto = '1'; mais.remove();
+    usar(); return;
+  }
+  const a = e.target.closest('a[data-acao]'); if (!a) return;
+  const card = a.closest('article');
+  registrar(a.dataset.acao, { evento_id: card.dataset.id, posicao: card.dataset.pos, indice: +card.dataset.indice });
+  if (!interagiu) { usar(); }
+});
+
+// ===== Início =====
+$('atualizado').textContent = `${EVENTOS.length} eventos de ${PERFIS.filter(p => p.status === 'ok').length} perfis · atualizado em ` +
+  new Date(ATUALIZADO_EM).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+$('perfis').innerHTML = PERFIS.map(p =>
+  `<li><a href="https://www.instagram.com/${encodeURIComponent(p.handle)}/" target="_blank" rel="noopener">@${esc(p.handle)}</a>
+   ${p.status === 'bloqueado' ? `<span class="bloq">— não lido: ${esc(p.obs)}</span>` : (p.obs ? `<span class="sub">— ${esc(p.obs)}</span>` : '')}</li>`).join('');
+$('fale').innerHTML = CONTATO_PROJETO
+  ? `<a href="${link(CONTATO_PROJETO)}" target="_blank" rel="noopener">Fale com a gente pela DM do Instagram</a>.`
+  : 'Fale com a gente pela DM do Instagram <i>(perfil em criação)</i>.';
+atualizarRodapeSalvar();
+registrar('abertura');
+render();
+
+// Service worker: só em http(s). Busca sempre a versão nova na rede; usa a cópia guardada só sem internet.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
