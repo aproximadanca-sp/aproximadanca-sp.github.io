@@ -1,7 +1,7 @@
 // Service worker do A Próxima Dança.
 // Regra: SEMPRE buscar na rede primeiro (a agenda precisa estar atualizada).
 // A cópia guardada só é usada quando não há internet.
-const CACHE = 'spdance-v1.6d';
+const CACHE = 'spdance-v1.7';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(

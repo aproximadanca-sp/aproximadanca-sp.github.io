@@ -223,7 +223,7 @@ if (!window.EVENTOS) document.write('<script src="dados/eventos.js?v=' + Date.no
 </script>
 <script>
 // ===== Configuração do projeto =====
-const VERSAO_APP = '1.6';
+const VERSAO_APP = '1.7';
 // "Fale com a gente" = DM do Instagram do projeto, @aproximadanca.sp (decisão de 07/12/2026). Nunca um celular pessoal.
 const CONTATO_PROJETO = 'https://www.instagram.com/aproximadanca.sp/';
 
@@ -291,11 +291,15 @@ function addDias(s, n) { const d = parse(s); d.setDate(d.getDate() + n); return 
 const HOJE = iso(new Date());
 
 // ===== Contexto do aparelho (sem identificar ninguém) =====
+const UA = navigator.userAgent;
+// Origem: tela inicial (app salvo), Instagram ou Facebook (navegador interno ou link vindo deles) ou navegador comum.
+const REF = document.referrer;
 const ORIGEM = new URLSearchParams(location.search).get('origem') === 'tela_inicial'
-  || matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'tela_inicial' : 'navegador';
+  || matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'tela_inicial'
+  : /Instagram/i.test(UA) || /instagram\.com/i.test(REF) ? 'instagram'
+  : /FBAN|FBAV/i.test(UA) || /facebook\.com/i.test(REF) ? 'facebook' : 'navegador';
 const tela = () => innerWidth < 760 ? 'estreita' : 'larga';
 const COMPUTADOR = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const UA = navigator.userAgent;
 const NO_APP_SOCIAL = /Instagram|FBAN|FBAV/i.test(UA);
 const IOS = /iPhone|iPad|iPod/i.test(UA);
 
