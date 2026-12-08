@@ -6,7 +6,7 @@
 //         contrato: '<código do contrato>', plano: 'teste-gratis'|'pago', peso: 1 }
 //         Só vale se cliente === perfil e hoje estiver entre inicio e fim. O id do evento NÃO pode mudar.
 
-window.ATUALIZADO_EM = '2026-12-05T10:00:00-03:00';
+window.ATUALIZADO_EM = '2026-12-07T21:00:00-03:00';
 
 window.PERFIS = [
   { handle: 'baladasmystica', nome: 'Baladas Mystica', status: 'ok' },
@@ -17,6 +17,17 @@ window.PERFIS = [
   { handle: 'espacohedone', nome: 'Espaço Hedonê', status: 'ok' },
   { handle: 'remelexobrasilorig', nome: 'Remelexo Brasil', status: 'ok' },
   { handle: 'narniazouk', nome: 'Nárnia Zouk', status: 'ok', obs: 'Projeto social gratuito de prática de Zouk' },
+  { handle: 'miha.philip', nome: 'Philip Miha', status: 'ok' },
+  { handle: 'zoukforfa', nome: 'Zouk For Fã', status: 'ok', obs: 'Projeto de zouk, lambada e kizomba aos domingos, em endereços diferentes' },
+  { handle: 'cantodaema', nome: 'Canto da Ema', status: 'ok', obs: 'Casa de forró: quarta a segunda, com aulas' },
+  { handle: 'lambafestcongress', nome: 'LambaFest Congress', status: 'ok' },
+  { handle: 'deseobachatacongress', nome: 'Deseo Bachata Congress', status: 'ok' },
+  { handle: 'rolelatino', nome: 'Rolê Latino', status: 'ok' },
+  { handle: 'bachatasocialclub.ofc', nome: 'Bachata Social Club', status: 'ok' },
+  { handle: 'tomevaneraoficial', nome: 'Tome Vanera', status: 'ok' },
+  { handle: 'giovannaalmeidaab', nome: 'Giovanna Almeida', status: 'ok' },
+  { handle: 'carolsiqueiraofc', nome: 'Carol Siqueira', status: 'ok' },
+  { handle: 'otiagofloriano', nome: 'Tiago Floriano', status: 'ok' },
 ];
 
 // Locais: telefone (só o que o próprio perfil divulga), dica de como chegar (só quando o post informa) e site.
@@ -35,6 +46,8 @@ const REMELEXO = { local: 'Remelexo Brasil', endereco: 'Rua Ferreira de Araújo,
 const REMELEXO_AULAS = { ...REMELEXO, telefone: '(11) 94082-7879', whatsapp: '5511940827879', comoChegar: 'Próximo ao SESC Pinheiros.', site: 'https://remelexobrasil.com.br/aulas/' };
 const CCSP = { local: 'Centro Cultural São Paulo (CCSP)', endereco: 'Rua Vergueiro, 1000 – Paraíso, São Paulo/SP',
   comoChegar: 'No corredor da dança do CCSP.', site: 'https://linktr.ee/Narniazouk' };
+const CANTO_EMA = { local: 'Canto da Ema', endereco: 'Av. Brigadeiro Faria Lima, 364 – Pinheiros, São Paulo/SP',
+  site: 'https://linktr.ee/cantodaema', comoChegar: 'Ingressos antecipados no Sympla (sympla.com/cantodaema) ou na porta.' };
 const IG = 'https://www.instagram.com';
 
 window.EVENTOS = [
@@ -43,12 +56,13 @@ window.EVENTOS = [
     estilos: ['Zouk', 'Lambada', 'Kizomba'], tipo: 'baile', ...MYSTICA, preco: 'R$ 35 (membros do grupo) · R$ 40 (lista)',
     perfil: 'baladasmystica', url: IG + '/baladasmystica/p/DgizfXcsxIN/',
     obs: '2 pistas: Aquário (Zouk BR, acústicas, lovesongs) e Lounge (Lambada, Kizomba). Limitado a 150 pessoas. A edição de domingo 06/12 à tarde foi CANCELADA e passou para este sábado.' },
-  { id: 'mystica-2026-12-12', titulo: 'Mystica Zouk — Festa Branca & Dourada', data: '2026-12-12', hora: '22:30', horaFim: '04:30',
-    estilos: ['Zouk'], tipo: 'baile', ...MYSTICA, perfil: 'baladasmystica', url: IG + '/baladasmystica/p/Dgdl8NiuLjj/',
-    obs: 'Aniversariantes com VIP e champagne. Reservas: (11) 94216-6556.' },
-  { id: 'extase-2026-12-26', titulo: 'Festa Êxtase — Zouks & 100% Bachata', data: '2026-12-26',
-    estilos: ['Zouk', 'Bachata'], tipo: 'baile', ...MYSTICA, perfil: 'baladasmystica', url: IG + '/extasezoukbachatas/reel/DgdnqakPb0B/',
-    obs: 'By Mystica Zouk. Zouk e Bachata em pistas diferentes. Save the date (horário ainda não divulgado).' },
+  { id: 'mystica-2026-12-12', titulo: 'Mystica Zouk — Festa Branca & Dourada', data: '2026-12-12', hora: '23:00', horaFim: '04:30',
+    estilos: ['Zouk', 'Lambada'], tipo: 'baile', ...MYSTICA, preco: 'Membros do grupo R$ 40 · Lista Mystica R$ 45',
+    perfil: 'baladasmystica', url: IG + '/baladasmystica/p/DgpsWucObeM/',
+    obs: 'Aula com Anderson Carioca & Débora Aguiar e apresentação Conexão Zouk & Lamba. Pista Aquário (Zouk BR, acústicas, lovesongs) e Pista Lounge (Lambada, Kizomba). Limitado a 150 pessoas. Aniversariantes com VIP e champagne. Reservas: (11) 94216-6556.' },
+  { id: 'extase-2026-12-26', titulo: 'Festa Êxtase — Zouks & 100% Bachata', data: '2026-12-26', hora: '22:30', horaFim: '04:40',
+    estilos: ['Zouk', 'Bachata'], tipo: 'baile', ...MYSTICA, perfil: 'baladasmystica', url: IG + '/extasezoukbachatas/reel/DgqbuxDvMpk/',
+    obs: 'Última Êxtase do ano, by Mystica Zouk. Pistas separadas: Aquário (Zouk BR, acústicas, lentas, lovesongs; DJs Godoy e Mystica) e Lounge (100% Bachata; DJ Demon).' },
 
   // ── Solum ───────────────────────────────────────────────
   { id: 'solum-salsa-2026-12-05', hora: '18:00', horaFim: '19:00', titulo: 'Aula especial de Salsa', data: '2026-12-05', estilos: ['Salsa'], tipo: 'aula', ...SOLUM,
@@ -103,6 +117,8 @@ window.EVENTOS = [
     perfil: 'villacountry', url: IG + '/villacountry/reel/DggEkU9BBak/', obs: 'Formato inédito, sentado.' },
   { id: 'villa-lucylla-2027-02-18', titulo: 'Lucylla & Luciana', data: '2027-02-18', estilos: ['Sertanejo'], tipo: 'show', ...VILLA,
     perfil: 'villacountry', url: IG + '/villacountry/reel/DgdZkQExjYj/' },
+  { id: 'villa-mariana-fagundes-2027-04-29', titulo: 'Mariana Fagundes', data: '2027-04-29', estilos: ['Sertanejo'], tipo: 'show', ...VILLA,
+    preco: 'Ingressos no site do Villa / Ticket360', perfil: 'villacountry', url: IG + '/villacountry/reel/DgqRZlSuHMd/' },
 
   // ── Espaço Hedonê ───────────────────────────────────────
   { id: 'hedone-aulao-lambada-2026-12-05', titulo: 'Aulão de Lambada do zero — Jeferson & Kaylane', data: '2026-12-05', hora: '10:00', horaFim: '12:00',
@@ -128,7 +144,13 @@ window.EVENTOS = [
     obs: '16h Dois Dobrado · 17h30 Nando do Acordeon · 19h Trio Dona Zefa · 20h30 BaiãoClub · 22h Cleber Gonzaga. DJ Robson e Baile dos Ratos nos intervalos.' },
   { id: 'remelexo-dia-forro-2026-12-13', titulo: 'Dia Internacional do Forró', data: '2026-12-13', hora: '17:00', horaFim: '00:00',
     estilos: ['Forró'], tipo: 'baile', ...REMELEXO, preco: 'Ingresso antecipado no link da bio', perfil: 'remelexobrasilorig', url: IG + '/remelexobrasilorig/p/DgIiTuGth55/',
-    obs: 'Super show + Bastião e Baile dos Ratos.' },
+    obs: 'Trinca de Ases e Bastião no palco; Baile dos Ratos na pista. Maiores de 18.' },
+  { id: 'remelexo-2026-12-11', titulo: 'Trio Dona Zefa + DJ Thiago Nascimento', data: '2026-12-11', hora: '22:00',
+    estilos: ['Forró'], tipo: 'baile', ...REMELEXO, preco: 'Sympla ou portaria', perfil: 'remelexobrasilorig', url: IG + '/remelexobrasilorig/p/Dgp7DbApEgy/',
+    obs: 'Forró pé de serra. Maiores de 18.' },
+  { id: 'remelexo-2026-12-12', titulo: 'Coisa de Zé + DJ Xuxa', data: '2026-12-12', hora: '22:00',
+    estilos: ['Forró'], tipo: 'baile', ...REMELEXO, preco: 'Sympla ou portaria', perfil: 'remelexobrasilorig', url: IG + '/remelexobrasilorig/p/Dgp85WEhTfv/',
+    obs: 'Sanfona e zabumba no palco. Maiores de 18.' },
   { id: 'remelexo-fim-de-ano-2026-12-23', titulo: 'Tradicional Festa de Final de Ano', data: '2026-12-23',
     estilos: ['Forró'], tipo: 'baile', ...REMELEXO, preco: 'Ingresso antecipado no link da bio', perfil: 'remelexobrasilorig', url: IG + '/remelexobrasilorig/p/DgKVZQThKG4/',
     obs: 'Atrações estão no flyer do post.' },
@@ -176,9 +198,31 @@ window.EVENTOS = [
 
   // ── Bailes novos (site da Solum) ────────────────────────
   { id: 'solum-forrozeiros-2026-12-12', titulo: 'Baile dos Forrozeiros', data: '2026-12-12', estilos: ['Forró'], tipo: 'baile', ...SOLUM,
-    preco: 'Antecipado pelo site ou PIX pix@solum.com.br', perfil: 'solumoficial', url: 'https://www.solum.com.br' },
+    preco: 'R$ 35 até 11/12 (PIX pix@solum.com.br ou cartão no site) · depois R$ 45, só na porta', perfil: 'solumoficial', url: IG + '/solumoficial/p/DglTW0RhJ6W/' },
   { id: 'solum-domingueira-zouk-2026-12-13', titulo: 'Domingueira Zouk', data: '2026-12-13', estilos: ['Zouk'], tipo: 'baile', ...SOLUM,
     preco: 'Antecipado pelo site ou PIX pix@solum.com.br', perfil: 'solumoficial', url: 'https://www.solum.com.br' },
   { id: 'solum-zouk-day-2027', titulo: 'Zouk Day Congress', data: '2027-10-30', estilos: ['Zouk'], tipo: 'congresso', ...SOLUM,
     perfil: 'solumoficial', url: 'https://www.solum.com.br' },
+  // ── Novos perfis seguidos pelo @aproximadanca.sp (varredura 07/12) ──
+  { id: 'carioca-noite-branco-2026-12-13', titulo: 'Noite do Branco — 25 anos', data: '2026-12-13', hora: '19:00',
+    estilos: ['Zouk', 'Kizomba'], tipo: 'baile', local: 'Carioca Club', endereco: 'Rua Cardeal Arcoverde, 2899 – Pinheiros, São Paulo/SP',
+    telefone: '(11) 3813-8598', preco: 'Ingressos em clubedoingresso.com ou com os promoters', perfil: 'miha.philip', url: IG + '/miha.philip/p/Dgivb6MuYt8/',
+    obs: 'Aula aberta às 19h. DJs TrivZ, Shine, Edu e Godoy; kizomba no lounge. Apresentações das Cias Akros, Lunith e Espaço Vidart.' },
+  { id: 'zoukforfa-2026-12-20', titulo: 'Zouk For Fã — Noite do Vermelho e Branco', data: '2026-12-20', hora: '19:00',
+    estilos: ['Zouk', 'Lambada', 'Kizomba'], tipo: 'baile', local: 'Violeta Augusta', endereco: 'Rua Augusta, 1343 – Consolação, São Paulo/SP',
+    preco: '1º lote R$ 35 até 14/12 · 2º lote R$ 40 até 20/12 às 14h · Lista R$ 45 · Porta R$ 50', perfil: 'zoukforfa', url: IG + '/zoukforfa/p/DgqK8HSE3Dn/',
+    obs: 'Última do ano. Aula grátis de Zouk com Philip Miha (chegue cedo). DJs Edu e Dhema. Antecipado com as promoters indicadas no post.' },
+  { id: 'cantoema-mari-2026-12-09', titulo: 'Forró da Mari & Zé Pitoco', data: '2026-12-09', hora: '20:00',
+    estilos: ['Forró'], tipo: 'baile', ...CANTO_EMA, preco: 'Ingressos no Sympla (sympla.com/cantodaema)', perfil: 'cantodaema', url: IG + '/claro.mariane/reel/Dgpu9j_x1Nx/',
+    obs: 'Abertura 20h, show 21h30.' },
+  { id: 'cantoema-dia-forro-2026-12-13', titulo: 'Dia do Forró — Nicolas Krassik + Coletivo de Violino Popular', data: '2026-12-13', hora: '19:00', horaFim: '00:00',
+    estilos: ['Forró'], tipo: 'baile', ...CANTO_EMA, preco: 'Inteira R$ 55 · Meia R$ 27', perfil: 'cantodaema', url: IG + '/cantodaema/p/DgaQlbNB6Tx/',
+    obs: 'Dia do Forró e do Violino. DJ Giba Campinas na pista.' },
+  { id: 'cantoema-fim-ano-2026-12-23', titulo: 'Festa de Fim de Ano do Canto da Ema', data: '2026-12-23', hora: '20:00', horaFim: '03:00',
+    estilos: ['Forró'], tipo: 'baile', ...CANTO_EMA, preco: 'Antecipado no Sympla (inteira promocional R$ 55) · Porta: inteira R$ 70, meia R$ 35',
+    perfil: 'cantodaema', url: IG + '/cantodaema/p/Dgip8T5ptyk/', obs: 'Diana do Sertão, Nando do Acordeon e Bicho de Pé.' },
+  { id: 'deseo-bachata-2027', titulo: 'Deseo Bachata Congress 2027', data: '2027-02-19', dataFim: '2027-02-21',
+    estilos: ['Bachata'], tipo: 'congresso', local: 'Centro de Eventos Marchetti', endereco: 'Lapa, São Paulo/SP',
+    preco: 'Full Pass — 4º lote', perfil: 'deseobachatacongress', url: IG + '/deseobachatacongress/p/DgdXPzvss1x/',
+    obs: 'Tem Jack & Jill Open, qualificatória para o Bachata Social World Cup (Suíça).' },
 ];
