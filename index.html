@@ -10,6 +10,25 @@
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="A Próxima">
+<script>
+// ===== De onde vem a agenda =====
+// Só da planilha do Google. Nenhum dado de organizador fica no GitHub (decisão de Lunay, 16/12/2026):
+// não criar arquivo de agenda nesta pasta. API_URL = Web App do Apps Script (termina em /exec); não é senha.
+window.API_URL = 'https://script.google.com/macros/s/AKfycbyCHyXI_FvhqTKBhpNmY0_hdXpEwQ8G73-RROeITQhzwiLjpYmP_1eU7E7JqQqA2URW/exec';
+// O pedido sai já aqui, antes de a página montar, para ganhar tempo. Resolve com true se a agenda chegou.
+function buscarAgenda() {
+  return new Promise(ok => {
+    const s = document.createElement('script');
+    const fim = () => { clearTimeout(limite); ok(Array.isArray(window.EVENTOS) && window.EVENTOS.length > 0 && Array.isArray(window.PERFIS)); };
+    const limite = setTimeout(fim, 20000);
+    window.EVENTOS = undefined;
+    s.async = true; s.onload = s.onerror = fim;
+    s.src = window.API_URL + '?formato=js&v=' + Date.now();
+    document.head.appendChild(s);
+  });
+}
+window.PEDIDO_AGENDA = buscarAgenda();
+</script>
 <style>
   :root {
     /* Revisão 1: paleta rosa/salmão controlada + neutros quentes */
@@ -107,6 +126,8 @@
   .fonte { margin-top: 10px; font-size: 13px; color: var(--muted); }
   .fonte a { color: var(--rosa-escuro); }
   .vazio { text-align: center; color: var(--muted); padding: 32px 0; }
+  .sem-agenda .filtros, .sem-agenda .aviso-curto { display: none; }   /* 1ª visita: nada de botões vazios enquanto carrega */
+  .tentar { font: inherit; font-weight: 600; min-height: 44px; margin-top: 14px; padding: 8px 18px; border: 0; border-radius: 10px; background: var(--rosa); color: #fff; cursor: pointer; }
 
   /* Destaque pago: mesmo cartão, com faixa e borda douradas (a única coisa dourada do app) */
   .card.destaque { border: 2px solid var(--ouro); border-left: 4px solid var(--ouro); padding-top: 0; overflow: hidden; margin-top: 16px; }
@@ -158,7 +179,7 @@
   }
 </style>
 </head>
-<body>
+<body class="sem-agenda">
 <div class="wrap">
   <header>
     <h1><img class="logomarca" src="icones/logomarca.svg" alt="A Próxima Dança, São Paulo" width="277" height="58"></h1>
@@ -192,8 +213,8 @@
         <p><b>O que contamos:</b> quando alguém abre a agenda e toca em WhatsApp, Ligar, Como chegar ou Site. Guardamos só qual evento, qual botão, dia e hora e o tipo de tela (celular ou computador). <b>Não sabemos quem tocou.</b></p>
         <p><b>Para quê:</b> saber quais eventos interessam mais e mostrar números reais a quem anuncia.</p>
         <p><b>Para não contar duas vezes o mesmo toque,</b> o app cria um código sorteado que vale só enquanto a página está aberta. Ele some sozinho em até 1 hora e não fica guardado.</p>
-        <p><b>No seu celular</b> fica guardado só: a data em que você tocou em "Agora não" (para não perguntar de novo por 30 dias) e uma cópia da agenda para abrir sem internet. Você apaga isso limpando os dados do site no navegador.</p>
-        <p><b>Serviços que usamos:</b> o site fica no GitHub e a contagem passa pelo Google. Por segurança, esses serviços registram o endereço de internet (IP) de quem acessa, conforme as regras deles. Nós não guardamos IP.</p>
+        <p><b>No seu celular</b> fica guardado só: a data em que você tocou em "Agora não" (para não perguntar de novo por 30 dias) e uma cópia da agenda para abrir rápido e sem internet. Você apaga isso limpando os dados do site no navegador.</p>
+        <p><b>Serviços que usamos:</b> o site fica no GitHub; a agenda e a contagem ficam no Google. Por segurança, esses serviços registram o endereço de internet (IP) de quem acessa, conforme as regras deles. Nós não guardamos IP.</p>
         <p><b>Eventos, nomes e telefones</b> vêm do que os próprios organizadores publicaram e servem para você chegar ao evento. <b>É organizador e quer corrigir ou tirar algo?</b> Fale com a gente e a gente resolve rápido.</p>
         <p><b>Responsável:</b> A Próxima Dança<br><b>Contato:</b> <a href="https://www.instagram.com/aproximadanca.sp/" target="_blank" rel="noopener">DM do Instagram @aproximadanca.sp</a></p>
         <p class="sub">Atualizado em 07/12/2026.</p>
@@ -209,24 +230,9 @@
   </main>
 </div>
 
-<!-- carrega sempre a versão mais nova dos dados (evita cache do navegador) -->
-<script>
-// ===== De onde vem a agenda =====
-// API_URL = endereço do Web App do Google Apps Script (termina em /exec). Não é senha: pode ficar público.
-// Vazio = modo local, só com dados/eventos.js.
-// Para abrir rápido, o app mostra primeiro dados/eventos.js (cópia que fica no próprio site) e consulta a
-// planilha depois, sem a pessoa esperar (ver "Conferir a planilha", no fim). A planilha demora mais de 1 segundo.
-window.API_URL = 'https://script.google.com/macros/s/AKfycbyCHyXI_FvhqTKBhpNmY0_hdXpEwQ8G73-RROeITQhzwiLjpYmP_1eU7E7JqQqA2URW/exec';
-document.write('<script src="dados/eventos.js?v=' + Date.now() + '"><\/script>');
-</script>
-<script>
-window.FONTE_DADOS = window.EVENTOS ? 'local' : 'planilha';
-// Só se a cópia do site falhar: espera a planilha.
-if (!window.EVENTOS && window.API_URL) document.write('<script src="' + window.API_URL + '?formato=js&v=' + Date.now() + '"><\/script>');
-</script>
 <script>
 // ===== Configuração do projeto =====
-const VERSAO_APP = '1.9';
+const VERSAO_APP = '2.0';
 // "Fale com a gente" = DM do Instagram do projeto, @aproximadanca.sp (decisão de 07/12/2026). Nunca um celular pessoal.
 const CONTATO_PROJETO = 'https://www.instagram.com/aproximadanca.sp/';
 
@@ -396,7 +402,7 @@ function acontece(e, d) {
   return d >= e.data && d <= (e.dataFim || e.data);
 }
 function noDia(d) {
-  return EVENTOS.filter(e => acontece(e, d) || (d === HOJE && daMadrugada(e))).map(e => {
+  return agenda.eventos.filter(e => acontece(e, d) || (d === HOJE && daMadrugada(e))).map(e => {
     const t = TODAS_POR_ID[e.id];
     return { ...e, ...(t && t.destaque ? { destaque: t.destaque } : {}), dia: d, madrugada: d === HOJE ? daMadrugada(e) : '', secao: d === HOJE ? secaoDeHoje(e) : '' };
   }).sort(porOrdem);
@@ -408,10 +414,11 @@ const doGrupo = (e, g) => g.outros ? dancasVisiveis(e).some(s => !ESTILOS_COM_BO
 let grupo = GRUPOS[0], periodo = 'tudo', modo = MODOS[0];
 const doModo = o => !modo.tipos || modo.tipos.includes(o.tipo);
 let TODAS = [], TODAS_POR_ID = {}, SORTEIO = {};
-// Monta as listas a partir de EVENTOS e PERFIS; roda de novo se a planilha trouxer algo diferente.
+let agenda = null;   // { eventos, perfis, em } que está na tela
+// Monta as listas a partir da agenda; roda de novo se a planilha trouxer algo diferente.
 function prepararDados() {
-  nomePerfil = Object.fromEntries(PERFIS.map(p => [p.handle, p.nome]));
-  TODAS = proximas(EVENTOS);
+  nomePerfil = Object.fromEntries(agenda.perfis.map(p => [p.handle, p.nome]));
+  TODAS = proximas(agenda.eventos);
   TODAS_POR_ID = Object.fromEntries(TODAS.map(o => [o.id, o]));
   simularDestaque();
   // Rodízio do destaque: sorteio com peso, feito uma vez por carregamento da página (quem já foi sorteado mantém o número).
@@ -656,9 +663,9 @@ $('lista').addEventListener('click', e => {
 
 // ===== Início =====
 function mostrarFontes() {
-  $('atualizado').textContent = `${EVENTOS.length} eventos de ${PERFIS.filter(p => p.status === 'ok').length} perfis · atualizado em ` +
-    new Date(ATUALIZADO_EM).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  $('perfis').innerHTML = PERFIS.map(p =>
+  $('atualizado').textContent = `${agenda.eventos.length} eventos de ${agenda.perfis.filter(p => p.status === 'ok').length} perfis · atualizado em ` +
+    new Date(agenda.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  $('perfis').innerHTML = agenda.perfis.map(p =>
     `<li><a href="https://www.instagram.com/${encodeURIComponent(p.handle)}/" target="_blank" rel="noopener">@${esc(p.handle)}</a>
      ${p.status === 'bloqueado' ? `<span class="bloq">— não lido: ${esc(p.obs)}</span>` : (p.obs ? `<span class="sub">— ${esc(p.obs)}</span>` : '')}</li>`).join('');
 }
@@ -666,33 +673,38 @@ $('fale').innerHTML = CONTATO_PROJETO
   ? `<a href="${link(CONTATO_PROJETO)}" target="_blank" rel="noopener">Fale com a gente pela DM do Instagram</a>.`
   : 'Fale com a gente pela DM do Instagram <i>(perfil em criação)</i>.';
 atualizarRodapeSalvar();
-prepararDados();
-mostrarFontes();
 registrar('abertura');
-render();
 
-// ===== Conferir a planilha (depois que a agenda já está na tela) =====
-// Se a planilha tiver algo diferente, a lista se atualiza sozinha, na dança e no dia que a pessoa escolheu.
-// Planilha fora do ar, vazia ou mais antiga que a cópia do site: fica a cópia do site.
-(function conferirPlanilha() {
-  if (!window.API_URL || FONTE_DADOS === 'planilha') return;
-  const site = { e: EVENTOS, p: PERFIS, em: ATUALIZADO_EM };
-  // compara só o conteúdo: ignora a ordem dos campos e as datas internas de coleta
-  const resumo = lista => JSON.stringify(lista.map(o => Object.keys(o).sort()
-    .filter(k => !['coletado_em', 'verificado_em'].includes(k) && o[k] !== '' && o[k] != null).map(k => [k, o[k]])));
-  const s = document.createElement('script');
-  s.src = window.API_URL + '?formato=js&v=' + Date.now();
-  s.onload = () => {
-    if (EVENTOS === site.e) return;
-    if (!Array.isArray(EVENTOS) || !EVENTOS.length || !Array.isArray(PERFIS) || new Date(ATUALIZADO_EM) < new Date(site.em)) {
-      window.EVENTOS = site.e; window.PERFIS = site.p; window.ATUALIZADO_EM = site.em; return;
-    }
-    window.FONTE_DADOS = 'planilha';
-    if (resumo(EVENTOS) === resumo(site.e) && resumo(PERFIS) === resumo(site.p)) return;
-    prepararDados(); mostrarFontes(); render(false);
-  };
-  document.head.appendChild(s);
-})();
+// ===== Agenda: primeiro a cópia deste celular, depois a planilha =====
+// 1ª visita: mostra "Carregando" até a planilha responder. Nas outras, a última agenda vista aparece na hora e
+// se atualiza sozinha quando a planilha responde, na dança e no dia que a pessoa escolheu.
+const CHAVE_AGENDA = 'spdance_agenda';
+function mostrarAgenda(nova, contar) {
+  agenda = nova;
+  prepararDados(); mostrarFontes();
+  document.body.classList.remove('sem-agenda');
+  render(contar);
+}
+function lerCopia() {
+  try { const c = JSON.parse(localStorage.getItem(CHAVE_AGENDA)); return c && c.eventos.length && Array.isArray(c.perfis) ? c : null; }
+  catch { return null; }
+}
+async function conferirPlanilha(pedido) {
+  if (!await pedido) {
+    if (agenda) return;   // sem resposta: fica a cópia do celular
+    $('lista').innerHTML = '<div class="vazio">Não deu para abrir a agenda agora.<br>Veja se você está com internet.<br><button type="button" class="tentar" id="tentar">Tentar de novo</button></div>';
+    $('tentar').onclick = () => { carregando(); conferirPlanilha(buscarAgenda()); };
+    return;
+  }
+  const nova = { eventos: window.EVENTOS, perfis: window.PERFIS, em: window.ATUALIZADO_EM }, texto = JSON.stringify(nova);
+  const igual = agenda && JSON.stringify(agenda) === texto;
+  try { localStorage.setItem(CHAVE_AGENDA, texto); } catch { /* sem espaço ou navegação privada: segue sem cópia */ }
+  if (!igual) mostrarAgenda(nova, !agenda);   // só conta como visualização se ainda não havia lista na tela
+}
+function carregando() { $('lista').innerHTML = '<div class="vazio" role="status">Carregando a agenda…</div>'; }
+const copia = lerCopia();
+if (copia) mostrarAgenda(copia, true); else carregando();
+conferirPlanilha(window.PEDIDO_AGENDA);
 
 // Service worker: só em http(s). Busca sempre a versão nova na rede; usa a cópia guardada só sem internet.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
