@@ -213,17 +213,20 @@
 <script>
 // ===== De onde vem a agenda =====
 // API_URL = endereço do Web App do Google Apps Script (termina em /exec). Não é senha: pode ficar público.
-// Vazio = modo local, só com dados/eventos.js. Se a planilha não responder, o app usa dados/eventos.js.
+// Vazio = modo local, só com dados/eventos.js.
+// Para abrir rápido, o app mostra primeiro dados/eventos.js (cópia que fica no próprio site) e consulta a
+// planilha depois, sem a pessoa esperar (ver "Conferir a planilha", no fim). A planilha demora mais de 1 segundo.
 window.API_URL = 'https://script.google.com/macros/s/AKfycbyCHyXI_FvhqTKBhpNmY0_hdXpEwQ8G73-RROeITQhzwiLjpYmP_1eU7E7JqQqA2URW/exec';
-if (window.API_URL) document.write('<script src="' + window.API_URL + '?formato=js&v=' + Date.now() + '"><\/script>');
+document.write('<script src="dados/eventos.js?v=' + Date.now() + '"><\/script>');
 </script>
 <script>
-window.FONTE_DADOS = window.EVENTOS ? 'planilha' : 'local';
-if (!window.EVENTOS) document.write('<script src="dados/eventos.js?v=' + Date.now() + '"><\/script>');
+window.FONTE_DADOS = window.EVENTOS ? 'local' : 'planilha';
+// Só se a cópia do site falhar: espera a planilha.
+if (!window.EVENTOS && window.API_URL) document.write('<script src="' + window.API_URL + '?formato=js&v=' + Date.now() + '"><\/script>');
 </script>
 <script>
 // ===== Configuração do projeto =====
-const VERSAO_APP = '1.8';
+const VERSAO_APP = '1.9';
 // "Fale com a gente" = DM do Instagram do projeto, @aproximadanca.sp (decisão de 07/12/2026). Nunca um celular pessoal.
 const CONTATO_PROJETO = 'https://www.instagram.com/aproximadanca.sp/';
 
@@ -269,7 +272,7 @@ const MODOS = [
   { id: 'tudo', nome: 'Tudo', tipos: null },
 ];
 const TIPOS = { baile: 'Baile', aula: 'Aula', show: 'Show', congresso: 'Congresso', workshop: 'Workshop', festa: 'Festa', curso: 'Curso' };
-const nomePerfil = Object.fromEntries(PERFIS.map(p => [p.handle, p.nome]));
+let nomePerfil = {};   // preenchido em prepararDados()
 
 // Ícones desenhados aqui mesmo, em linha (SVG simples, sem biblioteca e sem logotipo de terceiros).
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -404,12 +407,22 @@ const doGrupo = (e, g) => g.outros ? dancasVisiveis(e).some(s => !ESTILOS_COM_BO
 
 let grupo = GRUPOS[0], periodo = 'tudo', modo = MODOS[0];
 const doModo = o => !modo.tipos || modo.tipos.includes(o.tipo);
-const TODAS = proximas(EVENTOS);
-const TODAS_POR_ID = Object.fromEntries(TODAS.map(o => [o.id, o]));
+let TODAS = [], TODAS_POR_ID = {}, SORTEIO = {};
+// Monta as listas a partir de EVENTOS e PERFIS; roda de novo se a planilha trouxer algo diferente.
+function prepararDados() {
+  nomePerfil = Object.fromEntries(PERFIS.map(p => [p.handle, p.nome]));
+  TODAS = proximas(EVENTOS);
+  TODAS_POR_ID = Object.fromEntries(TODAS.map(o => [o.id, o]));
+  simularDestaque();
+  // Rodízio do destaque: sorteio com peso, feito uma vez por carregamento da página (quem já foi sorteado mantém o número).
+  SORTEIO = Object.fromEntries(TODAS.filter(destaqueValido)
+    .map(o => [o.id, SORTEIO[o.id] ?? Math.random() ** (1 / (o.destaque.peso || 1))]));
+}
 
 // DEMONSTRAÇÃO (só no computador local, nunca no site publicado): ?demo=destaque
 // simula um evento em destaque para ver como fica, sem alterar os dados.
-if (['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('demo') === 'destaque') {
+function simularDestaque() {
+  if (!['localhost', '127.0.0.1'].includes(location.hostname) || new URLSearchParams(location.search).get('demo') !== 'destaque') return;
   const d = TODAS.find(o => !o.semData && ['baile', 'festa'].includes(o.tipo) && o.dia > HOJE) || TODAS.find(o => !o.semData);
   if (d) d.destaque = { inicio: HOJE, fim: addDias(HOJE, 14), cliente: d.perfil, contrato: 'demonstracao', plano: 'teste-gratis', peso: 1 };
 }
@@ -418,9 +431,6 @@ if (['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParam
 // Vale só se o anunciante for o dono do evento e hoje estiver dentro do contrato.
 const destaqueValido = o => o.destaque && o.destaque.cliente === o.perfil && !o.semData
   && o.destaque.inicio <= HOJE && HOJE <= o.destaque.fim;
-// Rodízio: sorteio com peso, feito uma vez por carregamento da página.
-const SORTEIO = Object.fromEntries(TODAS.filter(destaqueValido)
-  .map(o => [o.id, Math.random() ** (1 / (o.destaque.peso || 1))]));
 function escolherDestaque(lista) {
   const cands = lista.filter(destaqueValido);
   return cands.length ? cands.reduce((a, b) => SORTEIO[b.id] > SORTEIO[a.id] ? b : a) : null;
@@ -555,9 +565,9 @@ function htmlConvite() {
     <div class="como-salvar" id="convite-como" hidden></div>
   </div>`;
 }
-function ligarConvite() {
+function ligarConvite(contar) {
   const c = $('convite'); if (!c) return;
-  registrar('convite_visto');
+  if (contar) registrar('convite_visto');
   $('convite-sim').onclick = () => comoSalvar($('convite-como'));
   $('convite-nao').onclick = () => {
     try { localStorage.setItem(CHAVE_CONVITE, addDias(HOJE, 30)); } catch {}
@@ -568,10 +578,11 @@ function atualizarRodapeSalvar() { $('salvar-rodape').hidden = !podeSalvar(); }
 $('btn-salvar-rodape').onclick = () => comoSalvar($('como-salvar-rodape'));
 
 // ===== Lista =====
-function render() {
+// contar = false: a lista só foi atualizada pela planilha; não é uma nova visualização.
+function render(contar = true) {
   renderBotoes();
   let lista = baseLista(periodo).filter(o => doModo(o) && doGrupo(o, grupo));
-  registrar('lista_exibida', { qtd: lista.length });
+  if (contar) registrar('lista_exibida', { qtd: lista.length });
   if (!lista.length) {
     const oque = modo.id === 'aulas' ? 'aula' : modo.id === 'eventos' ? 'baile' : 'evento';
     const de = grupo.id === 'todos' ? '' : ` de <b>${esc(grupo.nome)}</b>`;
@@ -601,7 +612,7 @@ function render() {
   if (normais < 5 && mostrarConvite) html += htmlConvite();
   $('lista').innerHTML = html;
   ajustarEtiquetas();
-  ligarConvite();
+  ligarConvite(contar);
 }
 
 // Etiquetas sempre numa linha só: no máximo 3 danças visíveis (menos, se não couberem);
@@ -644,17 +655,44 @@ $('lista').addEventListener('click', e => {
 });
 
 // ===== Início =====
-$('atualizado').textContent = `${EVENTOS.length} eventos de ${PERFIS.filter(p => p.status === 'ok').length} perfis · atualizado em ` +
-  new Date(ATUALIZADO_EM).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-$('perfis').innerHTML = PERFIS.map(p =>
-  `<li><a href="https://www.instagram.com/${encodeURIComponent(p.handle)}/" target="_blank" rel="noopener">@${esc(p.handle)}</a>
-   ${p.status === 'bloqueado' ? `<span class="bloq">— não lido: ${esc(p.obs)}</span>` : (p.obs ? `<span class="sub">— ${esc(p.obs)}</span>` : '')}</li>`).join('');
+function mostrarFontes() {
+  $('atualizado').textContent = `${EVENTOS.length} eventos de ${PERFIS.filter(p => p.status === 'ok').length} perfis · atualizado em ` +
+    new Date(ATUALIZADO_EM).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  $('perfis').innerHTML = PERFIS.map(p =>
+    `<li><a href="https://www.instagram.com/${encodeURIComponent(p.handle)}/" target="_blank" rel="noopener">@${esc(p.handle)}</a>
+     ${p.status === 'bloqueado' ? `<span class="bloq">— não lido: ${esc(p.obs)}</span>` : (p.obs ? `<span class="sub">— ${esc(p.obs)}</span>` : '')}</li>`).join('');
+}
 $('fale').innerHTML = CONTATO_PROJETO
   ? `<a href="${link(CONTATO_PROJETO)}" target="_blank" rel="noopener">Fale com a gente pela DM do Instagram</a>.`
   : 'Fale com a gente pela DM do Instagram <i>(perfil em criação)</i>.';
 atualizarRodapeSalvar();
+prepararDados();
+mostrarFontes();
 registrar('abertura');
 render();
+
+// ===== Conferir a planilha (depois que a agenda já está na tela) =====
+// Se a planilha tiver algo diferente, a lista se atualiza sozinha, na dança e no dia que a pessoa escolheu.
+// Planilha fora do ar, vazia ou mais antiga que a cópia do site: fica a cópia do site.
+(function conferirPlanilha() {
+  if (!window.API_URL || FONTE_DADOS === 'planilha') return;
+  const site = { e: EVENTOS, p: PERFIS, em: ATUALIZADO_EM };
+  // compara só o conteúdo: ignora a ordem dos campos e as datas internas de coleta
+  const resumo = lista => JSON.stringify(lista.map(o => Object.keys(o).sort()
+    .filter(k => !['coletado_em', 'verificado_em'].includes(k) && o[k] !== '' && o[k] != null).map(k => [k, o[k]])));
+  const s = document.createElement('script');
+  s.src = window.API_URL + '?formato=js&v=' + Date.now();
+  s.onload = () => {
+    if (EVENTOS === site.e) return;
+    if (!Array.isArray(EVENTOS) || !EVENTOS.length || !Array.isArray(PERFIS) || new Date(ATUALIZADO_EM) < new Date(site.em)) {
+      window.EVENTOS = site.e; window.PERFIS = site.p; window.ATUALIZADO_EM = site.em; return;
+    }
+    window.FONTE_DADOS = 'planilha';
+    if (resumo(EVENTOS) === resumo(site.e) && resumo(PERFIS) === resumo(site.p)) return;
+    prepararDados(); mostrarFontes(); render(false);
+  };
+  document.head.appendChild(s);
+})();
 
 // Service worker: só em http(s). Busca sempre a versão nova na rede; usa a cópia guardada só sem internet.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
