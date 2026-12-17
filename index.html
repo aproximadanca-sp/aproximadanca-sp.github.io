@@ -127,6 +127,12 @@ window.PEDIDO_AGENDA = buscarAgenda();
   .fonte a { color: var(--rosa-escuro); }
   .vazio { text-align: center; color: var(--muted); padding: 32px 0; }
   .sem-agenda .filtros, .sem-agenda .aviso-curto { display: none; }   /* 1ª visita: nada de botões vazios enquanto carrega */
+  .buscando { text-align: center; color: var(--rosa-escuro); font-size: 20px; font-weight: 700; padding: 28px 0 40px; }
+  main:has(.buscando) footer { display: none; }   /* só o aviso na tela enquanto busca */
+  .buscando svg { display: block; width: 112px; height: auto; margin: 0 auto 16px; overflow: visible; }
+  .buscando .danca { transform-origin: 0 140px; animation: dancar 1s ease-in-out infinite; }
+  @keyframes dancar { 0%, 100% { transform: rotate(-9deg); } 25%, 75% { transform: translateY(-9px) rotate(0); } 50% { transform: rotate(9deg); } }
+  @media (prefers-reduced-motion: reduce) { .buscando .danca { animation: none; } }
   .tentar { font: inherit; font-weight: 600; min-height: 44px; margin-top: 14px; padding: 8px 18px; border: 0; border-radius: 10px; background: var(--rosa); color: #fff; cursor: pointer; }
 
   /* Destaque pago: mesmo cartão, com faixa e borda douradas (a única coisa dourada do app) */
@@ -232,7 +238,7 @@ window.PEDIDO_AGENDA = buscarAgenda();
 
 <script>
 // ===== Configuração do projeto =====
-const VERSAO_APP = '2.0';
+const VERSAO_APP = '2.1';
 // "Fale com a gente" = DM do Instagram do projeto, @aproximadanca.sp (decisão de 07/12/2026). Nunca um celular pessoal.
 const CONTATO_PROJETO = 'https://www.instagram.com/aproximadanca.sp/';
 
@@ -701,7 +707,16 @@ async function conferirPlanilha(pedido) {
   try { localStorage.setItem(CHAVE_AGENDA, texto); } catch { /* sem espaço ou navegação privada: segue sem cópia */ }
   if (!igual) mostrarAgenda(nova, !agenda);   // só conta como visualização se ainda não havia lista na tela
 }
-function carregando() { $('lista').innerHTML = '<div class="vazio" role="status">Carregando a agenda…</div>'; }
+// Aviso de espera: o calendário da logomarca com a pessoa dançando. Some assim que a agenda chega.
+let tempoAviso;
+function carregando() {
+  $('lista').innerHTML = `<div class="buscando"><svg viewBox="-164 -198 328 398" aria-hidden="true">
+    <rect x="-160" y="-150" width="320" height="346" rx="36" fill="#b8336a"/><path d="M-160 -86 V-114 Q-160 -150 -124 -150 H124 Q160 -150 160 -114 V-86 Z" fill="#9c2659"/>
+    <rect x="-112" y="-194" width="32" height="76" rx="16" fill="#9c2659"/><rect x="80" y="-194" width="32" height="76" rx="16" fill="#9c2659"/>
+    <g class="danca"><g transform="translate(0 55) scale(0.85) translate(-5 -5)"><circle cx="6" cy="-104" r="36" fill="#ffffff"/><path d="M4 -58 L0 -2" fill="none" stroke="#ffffff" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 -50 L78 -120" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="M-8 -46 L-84 -60" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="M-30 -10 L-87 103 Q18 124 123 85 L30 -10 Z" fill="#ffffff" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/><path d="M-18 108 L-24 150" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 102 L80 128" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/><path d="M-124 30 Q-130 96 -84 132" fill="none" stroke="#e8907a" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 12 Q150 74 118 116" fill="none" stroke="#e8907a" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg><span role="status" id="buscando-texto">Buscando eventos agora…</span></div>`;
+  clearTimeout(tempoAviso);
+  tempoAviso = setTimeout(() => { const t = $('buscando-texto'); if (t) t.textContent = 'Só mais um pouquinho…'; }, 5000);
+}
 const copia = lerCopia();
 if (copia) mostrarAgenda(copia, true); else carregando();
 conferirPlanilha(window.PEDIDO_AGENDA);
