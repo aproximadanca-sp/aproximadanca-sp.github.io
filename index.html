@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b8336a">
 <title>A Próxima Dança</title>
+<meta name="description" content="Bailes, shows e aulas de dança na Grande São Paulo, num lugar só.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A Próxima Dança">
+<meta property="og:description" content="Bailes, shows e aulas de dança na Grande São Paulo, num lugar só.">
+<meta property="og:url" content="https://aproximadanca-sp.github.io/">
+<meta property="og:image" content="https://aproximadanca-sp.github.io/icones/icone-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
@@ -52,6 +58,14 @@ window.PEDIDO_AGENDA = buscarAgenda();
   /* Cabeçalho */
   header h1 { margin: 2px 0 4px; line-height: 0; }
   header h1 .logomarca { height: 58px; width: auto; max-width: 100%; display: block; }
+  header .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  header .topo > div { min-width: 0; }
+  .comp-app { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.15; text-align: left; border: 1px solid var(--line-forte); border-radius: 10px; background: var(--card); color: var(--rosa-escuro); cursor: pointer; }
+  .comp-app svg { width: 20px; height: 20px; flex: 0 0 auto; }
+  /* Evento aberto por um link compartilhado: aparece antes de tudo */
+  #convidado { margin-top: 16px; }
+  #convidado h2 { margin: 0 0 8px; font-size: 18px; color: var(--rosa-escuro); }
+  #convidado .passou { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--salmao-claro); font-weight: 600; }
   header .lema { margin: 0; font-size: 15px; color: var(--ink); }
   .sub { color: var(--muted); font-size: 13px; }
   h2.passo { font-size: 14px; margin: 20px 0 8px; color: var(--muted); font-weight: 600; }
@@ -117,9 +131,10 @@ window.PEDIDO_AGENDA = buscarAgenda();
   .info .end { color: var(--muted); font-size: 14px; }
   .obs { margin: 10px 0 0; padding-left: 10px; border-left: 2px solid var(--salmao-claro); font-size: 14px; color: var(--muted); }
   .acoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 14px; }
-  .acoes a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 10px; text-decoration: none;
+  .acoes a, .acoes button { font: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 10px; text-decoration: none;
              font-weight: 600; font-size: 15px; border: 1px solid var(--line-forte); color: var(--ink); background: var(--card); }
-  .acoes a:active { background: var(--salmao-bg); }
+  @media (max-width: 480px) { .acoes button:last-child:nth-child(odd) { grid-column: 1 / -1; } }   /* sem buraco ao lado */
+  .acoes a:active, .acoes button:active { background: var(--salmao-bg); }
   .acoes a.zap { background: var(--rosa); border-color: var(--rosa); color: #fff; }   /* único botão cheio: WhatsApp */
   .acoes a.zap:active { background: var(--rosa-escuro); }
   .acoes svg { width: 20px; height: 20px; flex: 0 0 auto; }
@@ -166,13 +181,14 @@ window.PEDIDO_AGENDA = buscarAgenda();
   /* Computador: sem "Ligar" (o telefone continua como texto no cartão) */
   @media (hover: hover) and (pointer: fine) {
     .acoes a.ligar { display: none; }
-    .acoes a:hover, .estilo:hover, .quando-tabs button:hover { border-color: var(--rosa); }
+    .acoes a:hover, .acoes button:hover, .comp-app:hover, .estilo:hover, .quando-tabs button:hover { border-color: var(--rosa); }
   }
 
   /* Computador largo: filtros numa coluna lateral fixa, agenda numa coluna única */
   @media (min-width: 1024px) {
     .wrap { max-width: 1040px; display: grid; grid-template-columns: 300px minmax(0, 680px); gap: 0 40px; justify-content: center; align-items: start; }
     header { grid-column: 1 / -1; }
+    #convidado { grid-column: 1 / -1; width: 100%; max-width: 680px; }
     aside.filtros { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding-bottom: 8px; }
     aside.filtros .estilos { grid-template-columns: repeat(2, 1fr); }
     aside.filtros .quando-tabs { flex-wrap: wrap; overflow: visible; }
@@ -189,9 +205,14 @@ window.PEDIDO_AGENDA = buscarAgenda();
 <div class="wrap">
   <header>
     <h1><img class="logomarca" src="icones/logomarca.svg" alt="A Próxima Dança, São Paulo" width="277" height="58"></h1>
-    <p class="lema">Bailes e aulas na Grande SP</p>
-    <div class="sub" id="atualizado"></div>
+    <div class="topo">
+      <div><p class="lema">Bailes e aulas na Grande SP</p>
+      <div class="sub" id="atualizado"></div></div>
+      <button type="button" class="comp-app" id="btn-compartilhar-app" aria-label="Compartilhar o app"></button>
+    </div>
   </header>
+
+  <section id="convidado" hidden></section>
 
   <aside class="filtros">
     <div class="modos" id="modos"></div>
@@ -238,7 +259,8 @@ window.PEDIDO_AGENDA = buscarAgenda();
 
 <script>
 // ===== Configuração do projeto =====
-const VERSAO_APP = '2.1';
+const VERSAO_APP = '2.2';
+const SITE = 'https://aproximadanca-sp.github.io/';   // endereço usado nos links compartilhados
 // "Fale com a gente" = DM do Instagram do projeto, @aproximadanca.sp (decisão de 07/12/2026). Nunca um celular pessoal.
 const CONTATO_PROJETO = 'https://www.instagram.com/aproximadanca.sp/';
 
@@ -292,6 +314,7 @@ const ICO = {
   mapa: svg('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
   conversa: svg('<path d="M4 5h16v11H10l-6 4z"/>'),
   telefone: svg('<path d="M6.5 3.5h3l1.5 4.5-2 1.3a11 11 0 0 0 5.7 5.7l1.3-2 4.5 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>'),
+  compartilhar: svg('<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.7l7.2-4.3M8.4 13.3l7.2 4.3"/>'),
   site: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>'),
 };
 
@@ -513,14 +536,19 @@ function renderBotoes() {
   $('quando').scrollLeft = rolagem;
 }
 
-function cartao(o, pos, indice) {
-  const mapa = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(o.endereco);
+function textoQuando(o) {
   const quando = o.semData ? 'Dias e horários: pergunte pelo WhatsApp ou telefone'
     : o.recorrente
     ? ([0, 6].includes(o.recorrente.diaSemana) ? 'Todo ' : 'Toda ') + parse(o.madrugada ? ONTEM : o.dia).toLocaleDateString('pt-BR', { weekday: 'long' })
     : parse(o.data).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }) +
       (o.dataFim ? ' até ' + parse(o.dataFim).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' }) : '');
   const horario = o.semData ? '' : o.hora ? (o.horaFim ? `das ${o.hora} às ${o.horaFim}` : `a partir das ${o.hora}`) : 'Horário não divulgado no post';
+  return { quando, horario };
+}
+
+function cartao(o, pos, indice) {
+  const mapa = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(o.endereco);
+  const { quando, horario } = textoQuando(o);
   const zapMsg = encodeURIComponent(`Olá! Vi no app A Próxima Dança o evento "${o.titulo}" e queria mais informações.`);
   const ehDestaque = pos === 'topo-destaque';
   const faixa = ehDestaque ? `<div class="faixa-destaque"><span>★ Destaque · Patrocinado</span><span class="data">${esc(
@@ -545,11 +573,49 @@ function cartao(o, pos, indice) {
       ${o.whatsapp ? `<a class="zap" data-acao="clique_whatsapp" href="https://wa.me/${soDigitos(o.whatsapp)}?text=${zapMsg}" target="_blank" rel="noopener">${ICO.conversa}WhatsApp</a>` : ''}
       ${o.telefone ? `<a class="ligar" data-acao="clique_ligar" href="tel:+55${soDigitos(o.telefone)}">${ICO.telefone}Ligar</a>` : ''}
       ${o.site ? `<a data-acao="clique_site" href="${link(o.site)}" target="_blank" rel="noopener">${ICO.site}Site</a>` : ''}
+      <button type="button" data-compartilhar>${ICO.compartilhar}Compartilhar</button>
     </div>
     <div class="fonte">Fonte: <a data-acao="clique_fonte" href="${link(o.url)}" target="_blank" rel="noopener">post de @${esc(o.perfil)} no Instagram ↗</a>
       ${nomePerfil[o.perfil] ? '(' + esc(nomePerfil[o.perfil]) + ')' : ''}</div>
   </article>`;
 }
+
+// ===== Compartilhar =====
+// Abre o "compartilhar" do próprio celular; onde ele não existe, abre o WhatsApp com a mensagem pronta.
+async function compartilhar(texto, url) {
+  const peloWhatsApp = () => {
+    const w = 'https://wa.me/?text=' + encodeURIComponent(texto + '\n' + url);
+    if (!window.open(w, '_blank')) location.href = w;
+  };
+  if (!navigator.share) return peloWhatsApp();
+  try { await navigator.share({ title: 'A Próxima Dança', text: texto, url }); }
+  catch (e) { if (e.name !== 'AbortError') peloWhatsApp(); }   // AbortError: a pessoa desistiu
+}
+function compartilharEvento(o) {
+  const { quando, horario } = textoQuando(o);
+  const linhas = ['Bora dançar?', o.titulo, o.semData ? '' : quando + (o.hora ? ' · ' + horario : ''), o.local];
+  return compartilhar(linhas.filter(Boolean).join('\n'), SITE + '#evento=' + encodeURIComponent(o.id));
+}
+$('btn-compartilhar-app').innerHTML = ICO.compartilhar + '<span>Compartilhar<br>app</span>';
+$('btn-compartilhar-app').onclick = () => {
+  registrar('compartilhar_app');
+  compartilhar('Bailes, shows e aulas de dança na Grande SP, num lugar só. Olha esse app:', SITE);
+};
+
+// Link de um evento (…/#evento=<id>): mostra o cartão dele antes dos filtros.
+let planilhaRespondeu = false;
+function mostrarConvidado() {
+  const alvo = $('convidado'), m = location.hash.match(/^#evento=(.+)$/);
+  let id = ''; try { id = m ? decodeURIComponent(m[1]) : ''; } catch { /* link cortado */ }
+  const o = id && Object.hasOwn(TODAS_POR_ID, id) ? TODAS_POR_ID[id] : null;
+  // só diz que passou depois de conferir na planilha: a cópia do celular pode estar velha
+  const html = o ? '<h2>Bora dançar?</h2>' + cartao(o, 'lista', 1)
+    : m && planilhaRespondeu ? '<p class="passou">Esse evento já passou ou saiu da agenda. Veja os próximos aqui embaixo.</p>' : '';
+  if (alvo.dataset.html !== html) { alvo.innerHTML = html; alvo.dataset.html = html; }
+  alvo.hidden = !html;
+  ajustarEtiquetas();
+}
+addEventListener('hashchange', () => { if (agenda && location.hash.startsWith('#evento=')) { mostrarConvidado(); scrollTo(0, 0); } });
 
 // ===== Salvar na tela inicial =====
 let pedidoInstalacao = null;
@@ -632,7 +698,7 @@ function render(contar = true) {
 // o resto fica no botão "+N danças".
 const MAX_DANCAS = 3;
 function ajustarEtiquetas() {
-  document.querySelectorAll('#lista .etiquetas:not([data-aberto])').forEach(et => {
+  document.querySelectorAll('#lista .etiquetas:not([data-aberto]), #convidado .etiquetas:not([data-aberto])').forEach(et => {
     const dancas = [...et.querySelectorAll('.etq.danca')], mais = et.querySelector('.etq.mais');
     const rotular = n => {
       mais.hidden = !n; if (!n) return;
@@ -652,7 +718,7 @@ function ajustarEtiquetas() {
 let tempoAjuste; addEventListener('resize', () => { clearTimeout(tempoAjuste); tempoAjuste = setTimeout(ajustarEtiquetas, 150); });
 
 // cliques nos botões de ação dos cartões
-$('lista').addEventListener('click', e => {
+[$('lista'), $('convidado')].forEach(alvo => alvo.addEventListener('click', e => {
   // "+N danças": mostra as outras danças no lugar do botão
   const mais = e.target.closest('button.etq.mais');
   if (mais) {
@@ -661,11 +727,18 @@ $('lista').addEventListener('click', e => {
     et.dataset.aberto = '1'; mais.remove();
     usar(); return;
   }
+  const comp = e.target.closest('button[data-compartilhar]');
+  if (comp) {
+    const card = comp.closest('article'), o = TODAS_POR_ID[card.dataset.id];
+    registrar('compartilhar_evento', { evento_id: card.dataset.id, posicao: card.dataset.pos, indice: +card.dataset.indice });
+    usar(); if (o) compartilharEvento(o);
+    return;
+  }
   const a = e.target.closest('a[data-acao]'); if (!a) return;
   const card = a.closest('article');
   registrar(a.dataset.acao, { evento_id: card.dataset.id, posicao: card.dataset.pos, indice: +card.dataset.indice });
   if (!interagiu) { usar(); }
-});
+}));
 
 // ===== Início =====
 function mostrarFontes() {
@@ -689,6 +762,7 @@ function mostrarAgenda(nova, contar) {
   agenda = nova;
   prepararDados(); mostrarFontes();
   document.body.classList.remove('sem-agenda');
+  mostrarConvidado();
   render(contar);
 }
 function lerCopia() {
@@ -702,10 +776,12 @@ async function conferirPlanilha(pedido) {
     $('tentar').onclick = () => { carregando(); conferirPlanilha(buscarAgenda()); };
     return;
   }
+  planilhaRespondeu = true;
   const nova = { eventos: window.EVENTOS, perfis: window.PERFIS, em: window.ATUALIZADO_EM }, texto = JSON.stringify(nova);
   const igual = agenda && JSON.stringify(agenda) === texto;
   try { localStorage.setItem(CHAVE_AGENDA, texto); } catch { /* sem espaço ou navegação privada: segue sem cópia */ }
-  if (!igual) mostrarAgenda(nova, !agenda);   // só conta como visualização se ainda não havia lista na tela
+  if (igual) mostrarConvidado();
+  else mostrarAgenda(nova, !agenda);   // só conta como visualização se ainda não havia lista na tela
 }
 // Aviso de espera: o calendário da logomarca com a pessoa dançando. Some assim que a agenda chega.
 let tempoAviso;
